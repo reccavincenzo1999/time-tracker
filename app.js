@@ -207,7 +207,9 @@ function parseDateTime(dateStr, timeStr) {
 
 function calculateExpectedClockOut(clockIn) {
     const expected = new Date(clockIn);
-    expected.setHours(expected.getHours() + 8);
+    // Il venerdì l'orario contrattuale è di 6 ore (senza pausa pranzo), dal lunedì al giovedì 8 ore (con pausa pranzo inclusa)
+    const isFriday = clockIn.getDay() === 5;
+    expected.setHours(expected.getHours() + (isFriday ? 6 : 8));
     return expected;
 }
 
@@ -1053,6 +1055,40 @@ function updateTodaySummary() {
         const raw = Math.max(0, Math.round((co - ci) / 60000));
         const lm = getLunchBreakMinutes(e);
         total += Math.max(0, raw - (lm > 30 ? lm - 30 : 0));
+    });
+    el.textContent = `${Math.floor(total/60)}h ${String(total%60).padStart(2,'0')}m`;
+    updateWeekSummary();
+}
+
+// Riepilogo Settimana: dal lunedì al giovedì il monte ore contrattuale è di 7h30m
+// (la pausa pranzo di 30 min spetta ma non rientra nel conteggio); il venerdì sono 6h, senza pausa pranzo.
+// Per questo, nel conteggio SETTIMANALE (non in quello giornaliero, che resta invariato):
+//  - Lun-Gio: se la pausa pranzo è stata registrata si sottraggono i minuti effettivi di pausa;
+//             se NON è stata registrata si sottraggono comunque 30 min di default.
+//  - Ven: non si sottrae nulla (non è prevista pausa pranzo).
+function updateWeekSummary() {
+    const el = document.getElementById('weekHours');
+    if (!el) return;
+    const now = new Date();
+    const currentWeekKey = `${now.getFullYear()}-W${getWeekNumber(now)}`;
+    const weekEntries = workEntries.filter(e => {
+        const d = new Date(e.clockInTime);
+        return `${d.getFullYear()}-W${getWeekNumber(d)}` === currentWeekKey;
+    });
+    if (weekEntries.length === 0) { el.textContent = '-- h --'; return; }
+    let total = 0;
+    weekEntries.forEach(e => {
+        const ci = new Date(e.clockInTime);
+        const co = e.clockOutTime ? new Date(e.clockOutTime) : new Date();
+        const raw = Math.max(0, Math.round((co - ci) / 60000));
+        const isFriday = ci.getDay() === 5;
+        if (isFriday) {
+            total += raw;
+        } else {
+            const hasLunchBreak = e.lunchBreakStart != null;
+            const subtractMins = hasLunchBreak ? getLunchBreakMinutes(e) : 30;
+            total += Math.max(0, raw - subtractMins);
+        }
     });
     el.textContent = `${Math.floor(total/60)}h ${String(total%60).padStart(2,'0')}m`;
 }

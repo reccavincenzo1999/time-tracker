@@ -156,6 +156,16 @@ header.header {
     color: rgba(255,255,255,.6);
 }
 
+.summary-card-week {
+    margin-top: .6rem;
+    padding: .65rem 1.1rem;
+    background: rgba(255,255,255,.08);
+}
+
+.summary-hours-week {
+    font-size: 1.3rem;
+}
+
 /* ── CONTENT SHELL ── */
 .content-shell {
     flex: 1;
