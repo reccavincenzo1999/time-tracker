@@ -144,12 +144,22 @@ function setupEventListeners() {
     document.getElementById('calPrevMonth').addEventListener('click', () => {
         calendarMonth--;
         if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
-        renderCalendarGrid(calendarYear, calendarMonth);
+        renderCalendar();
     });
     document.getElementById('calNextMonth').addEventListener('click', () => {
         calendarMonth++;
         if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
-        renderCalendarGrid(calendarYear, calendarMonth);
+        renderCalendar();
+    });
+    document.getElementById('calPrevYear').addEventListener('click', () => {
+        calendarYear--;
+        closeBudgetEdit();
+        renderCalendar();
+    });
+    document.getElementById('calNextYear').addEventListener('click', () => {
+        calendarYear++;
+        closeBudgetEdit();
+        renderCalendar();
     });
 
     // Delegato unico per la gestione dei click dinamici nella lista ingressi
@@ -1210,7 +1220,7 @@ window.exportAppData = async function() {
         exportedAt: new Date().toISOString(),
         workEntries: workEntries,
         userProfile: loadUserProfile(),
-        vacationBudget: loadVacationBudget(),
+        vacationBudgets: loadVacationBudgets(),
         vacationEntries: vacationEntries
     };
     const json = JSON.stringify(data, null, 2);
@@ -1316,8 +1326,20 @@ function importAppData(data) {
         saveUserProfile(data.userProfile);
         updateHeaderAvatar();
     }
-    if (data.vacationBudget && localStorage.getItem('vacationBudget') == null) {
-        saveVacationBudget(data.vacationBudget);
+    // Budget ferie per anno: importa solo i valori per gli anni non ancora impostati su questo dispositivo
+    const currentBudgets = loadVacationBudgets();
+    if (data.vacationBudgets && typeof data.vacationBudgets === 'object') {
+        Object.keys(data.vacationBudgets).forEach(year => {
+            if (currentBudgets[year] == null) {
+                saveVacationBudget(year, data.vacationBudgets[year]);
+            }
+        });
+    } else if (data.vacationBudget != null) {
+        // Compatibilità con backup esportati dalla versione precedente (budget unico, non per anno)
+        const legacyYear = new Date().getFullYear();
+        if (currentBudgets[legacyYear] == null) {
+            saveVacationBudget(legacyYear, data.vacationBudget);
+        }
     }
 
     renderEntries();
@@ -1326,18 +1348,44 @@ function importAppData(data) {
     showImportStatus(`Importati ${addedEntries} nuovi ingressi e ${addedVacations} nuove ferie.`, false);
 }
 
-function loadVacationBudget() {
-    return parseInt(localStorage.getItem('vacationBudget') || '32', 10);
+const DEFAULT_VACATION_BUDGET = 32;
+
+// Il budget ferie è salvato per anno: { "2026": 32, "2027": 30, ... }
+function loadVacationBudgets() {
+    const s = localStorage.getItem('vacationBudgets');
+    if (s) {
+        try {
+            const parsed = JSON.parse(s);
+            if (parsed && typeof parsed === 'object') return parsed;
+        } catch (e) { /* formato non valido, prosegue con la migrazione */ }
+    }
+    // Migrazione dal vecchio formato (un unico valore valido per tutti gli anni)
+    const legacy = localStorage.getItem('vacationBudget');
+    if (legacy != null) {
+        const migrated = { [new Date().getFullYear()]: parseInt(legacy, 10) || DEFAULT_VACATION_BUDGET };
+        localStorage.setItem('vacationBudgets', JSON.stringify(migrated));
+        return migrated;
+    }
+    return {};
 }
 
-function saveVacationBudget(n) {
-    localStorage.setItem('vacationBudget', String(n));
+function loadVacationBudget(year) {
+    const budgets = loadVacationBudgets();
+    return budgets[year] != null ? budgets[year] : DEFAULT_VACATION_BUDGET;
+}
+
+function saveVacationBudget(year, n) {
+    const budgets = loadVacationBudgets();
+    budgets[year] = n;
+    localStorage.setItem('vacationBudgets', JSON.stringify(budgets));
 }
 
 window.openBudgetEdit = function() {
     const edit = document.getElementById('calBudgetEdit');
     if (!edit) return;
-    document.getElementById('calBudgetInput').value = loadVacationBudget();
+    document.getElementById('calBudgetInput').value = loadVacationBudget(calendarYear);
+    const label = document.getElementById('calBudgetEditLabel');
+    if (label) label.textContent = `Giorni di ferie contrattuali (${calendarYear})`;
     edit.classList.remove('hidden');
     document.getElementById('calBudgetInput').focus();
 };
@@ -1349,7 +1397,7 @@ window.closeBudgetEdit = function() {
 window.saveBudgetEdit = function() {
     const v = parseInt(document.getElementById('calBudgetInput').value, 10);
     if (isNaN(v) || v < 1) return;
-    saveVacationBudget(v);
+    saveVacationBudget(calendarYear, v);
     closeBudgetEdit();
     renderCalendarSummary();
 };
@@ -1398,14 +1446,16 @@ window.deleteFerieEntry = function(id) {
 
 // ── CALENDAR RENDERING ──
 function renderCalendar() {
+    const yTitle = document.getElementById('calYearTitle');
+    if (yTitle) yTitle.textContent = calendarYear;
     renderCalendarSummary();
     renderCalendarGrid(calendarYear, calendarMonth);
     renderVacationList();
 }
 
 function renderCalendarSummary() {
-    const budget = loadVacationBudget();
-    const year = new Date().getFullYear();
+    const year = calendarYear;
+    const budget = loadVacationBudget(year);
     let vacDays = 0;
     vacationEntries.forEach(v => {
         const cur = new Date(v.startDate);
@@ -1484,13 +1534,20 @@ function renderCalendarGrid(year, month) {
 function renderVacationList() {
     const el = document.getElementById('calVacationList');
     if (!el) return;
-    if (vacationEntries.length === 0) {
-        el.innerHTML = '';
+    // Mostra solo le ferie che ricadono (almeno in parte) nell'anno attualmente selezionato
+    const year = calendarYear;
+    const yearEntries = vacationEntries.filter(v => {
+        const startYear = new Date(v.startDate).getFullYear();
+        const endYear = new Date(v.endDate).getFullYear();
+        return year >= startYear && year <= endYear;
+    });
+    if (yearEntries.length === 0) {
+        el.innerHTML = `<p class="profile-stats-section-title" style="margin-top:1rem">Ferie Registrate (${year})</p><p class="empty-state" style="padding:.5rem 0">Nessuna ferie registrata per il ${year}</p>`;
         return;
     }
     const MN = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
     const fmt = iso => { const d = new Date(iso); return `${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`; };
-    const rows = vacationEntries.slice().reverse().map(v => {
+    const rows = yearEntries.slice().reverse().map(v => {
         const range = v.startDate === v.endDate ? fmt(v.startDate) : `${fmt(v.startDate)} – ${fmt(v.endDate)}`;
         return `<div class="cal-vacation-item">
             <div class="cal-vacation-info">
@@ -1504,7 +1561,7 @@ function renderVacationList() {
             </button>
         </div>`;
     }).join('');
-    el.innerHTML = `<p class="profile-stats-section-title" style="margin-top:1rem">Ferie Registrate</p>${rows}`;
+    el.innerHTML = `<p class="profile-stats-section-title" style="margin-top:1rem">Ferie Registrate (${year})</p>${rows}`;
 }
 
 // ── SMART WORKING ──

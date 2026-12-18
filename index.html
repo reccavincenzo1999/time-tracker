@@ -70,6 +70,12 @@
 
             <!-- View: Calendario -->
             <main class="main-view hidden" id="viewCalendario">
+                <!-- Navigazione anno -->
+                <div class="cal-year-nav">
+                    <button class="cal-nav-btn" id="calPrevYear" aria-label="Anno precedente">&#8249;</button>
+                    <span class="cal-year-title" id="calYearTitle">2026</span>
+                    <button class="cal-nav-btn" id="calNextYear" aria-label="Anno successivo">&#8250;</button>
+                </div>
                 <!-- Budget ferie -->
                 <div class="cal-summary-strip">
                     <div class="cal-summary-item cal-budget-item" onclick="openBudgetEdit()" title="Tocca per modificare">
@@ -92,7 +98,7 @@
                 </div>
                 <!-- Modifica budget inline -->
                 <div class="cal-budget-edit hidden" id="calBudgetEdit">
-                    <span class="cal-budget-edit-label">Giorni di ferie contrattuali</span>
+                    <span class="cal-budget-edit-label" id="calBudgetEditLabel">Giorni di ferie contrattuali</span>
                     <div class="cal-budget-edit-row">
                         <input type="number" id="calBudgetInput" min="1" max="365" placeholder="Es. 32">
                         <button class="btn btn-primary btn-sm" onclick="saveBudgetEdit()">Salva</button>
