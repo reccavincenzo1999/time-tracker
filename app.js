@@ -674,14 +674,21 @@ function renderEntries() {
     // 0. Salva lo stato espanso/compresso di gruppi e card per non perdere lo stato durante la riscrittura dell'HTML
     const collapsedWeeks = new Set();
     const collapsedCards = new Set();
-    document.querySelectorAll('.week-group.collapsed').forEach(el => {
+    const knownWeekKeys = new Set();
+    document.querySelectorAll('.week-group').forEach(el => {
         const key = el.getAttribute('data-week-key');
-        if (key) collapsedWeeks.add(key);
+        if (key) knownWeekKeys.add(key);
+        if (key && el.classList.contains('collapsed')) collapsedWeeks.add(key);
     });
     document.querySelectorAll('.entry-card.collapsed').forEach(el => {
         const id = el.getAttribute('data-entry-id');
         if (id) collapsedCards.add(id);
     });
+
+    // Chiave della settimana corrente: è l'unica che, se nuova (mai renderizzata prima), parte aperta.
+    // Tutte le altre settimane nuove partono chiuse di default.
+    const now = new Date();
+    const currentWeekKey = `${now.getFullYear()}-W${getWeekNumber(now)}`;
 
     if (workEntries.length === 0) {
         elements.entriesList.innerHTML = '<p class="empty-state">Nessun ingresso registrato</p>';
@@ -716,7 +723,11 @@ function renderEntries() {
         // Ordina gli ingressi della settimana dal più recente (in alto) al più vecchio (in basso)
         group.entries.sort((a, b) => new Date(b.clockInTime) - new Date(a.clockInTime));
 
-        const isWeekCollapsed = collapsedWeeks.has(key);
+        // Se la settimana è già stata renderizzata prima, mantiene lo stato scelto dall'utente.
+        // Se è nuova (es. primo caricamento), resta chiusa di default, tranne la settimana corrente.
+        const isWeekCollapsed = knownWeekKeys.has(key)
+            ? collapsedWeeks.has(key)
+            : key !== currentWeekKey;
 
         const cardsHTML = group.entries.map(entry => {
             const clockIn = new Date(entry.clockInTime);
