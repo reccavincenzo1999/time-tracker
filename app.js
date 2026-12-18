@@ -1185,7 +1185,145 @@ function renderProfile() {
         <button class="btn btn-secondary btn-update-app" onclick="forceAppUpdate()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
             Aggiorna App
-        </button>`;
+        </button>
+        <p class="profile-stats-section-title">Backup &amp; Ripristino Dati</p>
+        <div class="profile-info-card">
+            <p style="font-size:.78rem;color:#64748b;margin:0 0 .85rem;line-height:1.4">
+                Esporta un file con tutti i tuoi dati (ingressi, ferie, profilo) per trasferirli su un'altra installazione dell'app, oppure importa un backup esportato in precedenza. L'importazione non cancella mai i dati già presenti: aggiunge solo quelli mancanti.
+            </p>
+            <button type="button" class="btn btn-secondary" style="width:100%;margin-bottom:.6rem" onclick="exportAppData()">
+                &#11015;&#65039; Esporta Dati (Backup)
+            </button>
+            <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" onchange="handleImportFile(this)">
+            <button type="button" class="btn btn-primary" style="width:100%" onclick="document.getElementById('importFileInput').click()">
+                &#11014;&#65039; Importa Dati da Backup
+            </button>
+            <p id="importStatusMsg" style="font-size:.78rem;margin:.6rem 0 0"></p>
+        </div>`;
+}
+
+// ── BACKUP / RIPRISTINO DATI ──
+window.exportAppData = async function() {
+    const data = {
+        app: 'poste-time-tracker-backup',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        workEntries: workEntries,
+        userProfile: loadUserProfile(),
+        vacationBudget: loadVacationBudget(),
+        vacationEntries: vacationEntries
+    };
+    const json = JSON.stringify(data, null, 2);
+    const filename = `time-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const blob = new Blob([json], { type: 'application/json' });
+
+    // 1. Preferito su iPhone: foglio di condivisione di iOS (Salva in File, AirDrop, Mail, ecc.)
+    try {
+        const file = new File([blob], filename, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'Backup Time Tracker' });
+            showImportStatus('Backup condiviso/salvato.', false);
+            return;
+        }
+    } catch (e) {
+        // Annullato dall'utente o Web Share non disponibile: prova il fallback sotto
+    }
+
+    // 2. Fallback: download diretto (salva in "File" > Download su iPhone)
+    try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showImportStatus('Backup scaricato nella app File.', false);
+        return;
+    } catch (e) {
+        // continua con l'ultimo fallback
+    }
+
+    // 3. Fallback finale: mostra il testo da copiare manualmente
+    window.prompt('Copia tutto il testo qui sotto e incollalo manualmente (es. in Note) per conservarlo:', json);
+};
+
+window.handleImportFile = function(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            importAppData(data);
+        } catch (err) {
+            showImportStatus('Il file selezionato non è un backup valido.', true);
+        }
+        input.value = '';
+    };
+    reader.onerror = function() {
+        showImportStatus('Impossibile leggere il file selezionato.', true);
+    };
+    reader.readAsText(file);
+};
+
+function showImportStatus(msg, isError) {
+    const el = document.getElementById('importStatusMsg');
+    if (el) {
+        el.textContent = msg;
+        el.style.color = isError ? '#dc2626' : '#16a34a';
+    }
+}
+
+function importAppData(data) {
+    if (!data || typeof data !== 'object') {
+        showImportStatus('Backup non valido.', true);
+        return;
+    }
+
+    let addedEntries = 0;
+    let addedVacations = 0;
+
+    // Unisce gli ingressi di lavoro evitando i duplicati (confronto per id)
+    if (Array.isArray(data.workEntries)) {
+        const existingIds = new Set(workEntries.map(e => String(e.id)));
+        data.workEntries.forEach(entry => {
+            if (entry && entry.id != null && !existingIds.has(String(entry.id))) {
+                workEntries.push(entry);
+                existingIds.add(String(entry.id));
+                addedEntries++;
+            }
+        });
+        if (addedEntries > 0) saveLocalEntries();
+    }
+
+    // Unisce le ferie evitando i duplicati
+    if (Array.isArray(data.vacationEntries)) {
+        const existingVacIds = new Set(vacationEntries.map(v => String(v.id)));
+        data.vacationEntries.forEach(v => {
+            if (v && v.id != null && !existingVacIds.has(String(v.id))) {
+                vacationEntries.push(v);
+                existingVacIds.add(String(v.id));
+                addedVacations++;
+            }
+        });
+        if (addedVacations > 0) saveLocalVacations();
+    }
+
+    // Profilo e budget ferie: li applica solo se non già impostati su questo dispositivo
+    if (data.userProfile && Object.keys(loadUserProfile()).length === 0) {
+        saveUserProfile(data.userProfile);
+        updateHeaderAvatar();
+    }
+    if (data.vacationBudget && localStorage.getItem('vacationBudget') == null) {
+        saveVacationBudget(data.vacationBudget);
+    }
+
+    renderEntries();
+    renderProfile();
+    if (typeof renderCalendar === 'function') renderCalendar();
+    showImportStatus(`Importati ${addedEntries} nuovi ingressi e ${addedVacations} nuove ferie.`, false);
 }
 
 function loadVacationBudget() {
