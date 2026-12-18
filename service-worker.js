@@ -1,4 +1,4 @@
-const CACHE_NAME = 'time-tracker-v13';
+const CACHE_NAME = 'time-tracker-v14';
 const urlsToCache = [
   './',
   './index.html',

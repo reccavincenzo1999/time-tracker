@@ -86,6 +86,11 @@
     --cal-smart-today-bg: #ddd6fe;
     --cal-smart-today-outline: #7c3aed;
     --cal-smart-today-text: #4c1d95;
+
+    /* Gradiente "brand" condiviso da intestazione, card profilo e pulsante + */
+    --brand-grad-1: #0066d6;
+    --brand-grad-2: #00428c;
+    --brand-grad-3: #002959;
 }
 
 [data-theme="dark"] {
@@ -145,6 +150,11 @@
     --cal-smart-today-bg: #3a2a69;
     --cal-smart-today-outline: #c4b5fd;
     --cal-smart-today-text: #ddd6fe;
+
+    /* Gradiente "brand" più chiaro rispetto al tema scuro iniziale, ma comunque attenuato */
+    --brand-grad-1: #2f6098;
+    --brand-grad-2: #1c3f66;
+    --brand-grad-3: #112943;
 }
 
 html, body {
@@ -174,14 +184,10 @@ body {
 
 /* ── HEADER ── */
 header.header {
-    background: linear-gradient(160deg, #0066d6 0%, #00428c 45%, #002959 100%);
+    background: linear-gradient(160deg, var(--brand-grad-1) 0%, var(--brand-grad-2) 45%, var(--brand-grad-3) 100%);
     color: #fff;
     padding: 1rem 1.25rem 2.5rem;
     padding-top: max(1rem, env(safe-area-inset-top));
-}
-
-[data-theme="dark"] header.header {
-    background: linear-gradient(160deg, #122238 0%, #0c1830 45%, #060d1a 100%);
 }
 
 .header-top {
@@ -786,6 +792,12 @@ button[type="submit"],
     box-shadow: 0 2px 10px rgba(0,66,140,.35);
 }
 
+/* Il pulsante "+" principale (Home) segue lo stesso blu dell'intestazione anche in dark mode */
+[data-theme="dark"] #addBtn {
+    background: linear-gradient(135deg, var(--brand-grad-1), var(--brand-grad-2));
+    box-shadow: 0 4px 20px rgba(0,0,0,.5), 0 8px 32px rgba(0,0,0,.25);
+}
+
 /* ── BOTTOM NAV ── */
 .bottom-nav {
     position: fixed;
@@ -983,7 +995,7 @@ select:focus { border-color: var(--primary-color); }
 
 /* ── PROFILE VIEW ── */
 .profile-header-card {
-    background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+    background: linear-gradient(135deg, var(--brand-grad-1), var(--brand-grad-3));
     border-radius: var(--radius-lg);
     padding: 1.5rem;
     text-align: center;
@@ -1130,6 +1142,11 @@ select:focus { border-color: var(--primary-color); }
     color: var(--text-secondary);
     margin: 0 0 .85rem;
     line-height: 1.4;
+}
+
+/* I pulsanti blu della sezione Profilo seguono lo stesso blu dell'intestazione */
+#viewProfilo .btn-primary {
+    background: linear-gradient(135deg, var(--brand-grad-1), var(--brand-grad-2)) !important;
 }
 .btn-save-profile {
     width: 100%;
