@@ -67,6 +67,7 @@ const elements = {
 
 // Initialize App
 function init() {
+    applyTheme(localStorage.getItem('theme') || 'light');
     loadLocalEntries();
     loadLocalVacations();
     renderEntries();
@@ -79,6 +80,24 @@ function init() {
     // Mostra i FAB della Home al caricamento iniziale
     document.getElementById('addSmartBtn')?.classList.remove('hidden');
 }
+
+// ── TEMA CHIARO/SCURO ──
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const sunIcon = document.getElementById('themeIconSun');
+    const moonIcon = document.getElementById('themeIconMoon');
+    if (sunIcon) sunIcon.classList.toggle('hidden', theme === 'dark');
+    if (moonIcon) moonIcon.classList.toggle('hidden', theme !== 'dark');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#05070c' : '#00428c');
+}
+
+window.toggleTheme = function() {
+    const current = localStorage.getItem('theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next);
+    applyTheme(next);
+};
 
 // Event Listeners
 function setupEventListeners() {
