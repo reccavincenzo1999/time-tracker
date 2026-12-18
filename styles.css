@@ -180,6 +180,10 @@ header.header {
     padding-top: max(1rem, env(safe-area-inset-top));
 }
 
+[data-theme="dark"] header.header {
+    background: linear-gradient(160deg, #122238 0%, #0c1830 45%, #060d1a 100%);
+}
+
 .header-top {
     display: flex;
     justify-content: space-between;
@@ -892,6 +896,11 @@ button[type="submit"],
     margin-bottom: .35rem;
 }
 
+.label-optional-hint {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
 input[type="text"],
 input[type="date"],
 input[type="time"],
@@ -1115,6 +1124,12 @@ select:focus { border-color: var(--primary-color); }
     letter-spacing: .07em;
     margin-bottom: .75rem;
     padding-left: .1rem;
+}
+.backup-info-text {
+    font-size: .78rem;
+    color: var(--text-secondary);
+    margin: 0 0 .85rem;
+    line-height: 1.4;
 }
 .btn-save-profile {
     width: 100%;
@@ -1413,6 +1428,27 @@ select:focus { border-color: var(--primary-color); }
 }
 .entry-day-box.smart {
     background: var(--cal-smart-bg);
+}
+
+.smart-hours-box {
+    background: var(--cal-smart-bg);
+    border-radius: 10px;
+    padding: .75rem;
+    margin-top: .25rem;
+}
+.smart-hours-title {
+    font-size: .8rem;
+    color: var(--lunch-expected-color);
+    font-weight: 700;
+    margin: 0 0 .3rem;
+}
+.smart-hours-value {
+    font-size: .78rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+.btn-primary-purple {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9) !important;
 }
 
 .btn-update-app {

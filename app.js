@@ -1253,7 +1253,7 @@ function renderProfile() {
         </button>
         <p class="profile-stats-section-title">Backup &amp; Ripristino Dati</p>
         <div class="profile-info-card">
-            <p style="font-size:.78rem;color:#64748b;margin:0 0 .85rem;line-height:1.4">
+            <p class="backup-info-text">
                 Esporta un file con tutti i tuoi dati (ingressi, ferie, profilo) per trasferirli su un'altra installazione dell'app, oppure importa un backup esportato in precedenza. L'importazione non cancella mai i dati già presenti: aggiunge solo quelli mancanti.
             </p>
             <button type="button" class="btn btn-secondary" style="width:100%;margin-bottom:.6rem" onclick="exportAppData()">

@@ -368,14 +368,14 @@
                         <label for="smartDate">Data</label>
                         <input type="date" id="smartDate">
                     </div>
-                    <div class="form-group" style="background:#f5f3ff;border-radius:10px;padding:.75rem;margin-top:.25rem;">
-                        <p style="font-size:.8rem;color:#7c3aed;font-weight:700;margin:0 0 .3rem">Orari automatici</p>
-                        <p style="font-size:.78rem;color:#64748b;margin:0" id="smartHoursPreview">Lun–Gio: 08:00 – 16:00 (8h) &nbsp;·&nbsp; Ven: 08:00 – 14:00 (6h)</p>
+                    <div class="form-group smart-hours-box">
+                        <p class="smart-hours-title">Orari automatici</p>
+                        <p class="smart-hours-value" id="smartHoursPreview">Lun–Gio: 08:00 – 16:00 (8h) &nbsp;·&nbsp; Ven: 08:00 – 14:00 (6h)</p>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button id="cancelSmartBtn" class="btn btn-secondary">Annulla</button>
-                    <button id="saveSmartBtn" class="btn btn-primary" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)">Salva</button>
+                    <button id="saveSmartBtn" class="btn btn-primary btn-primary-purple">Salva</button>
                 </div>
             </div>
         </div>
@@ -397,7 +397,7 @@
                         <input type="date" id="ferieEndDate">
                     </div>
                     <div class="form-group">
-                        <label for="ferieNote">Note <span style="font-weight:400;color:#94a3b8">(opzionale)</span></label>
+                        <label for="ferieNote">Note <span class="label-optional-hint">(opzionale)</span></label>
                         <input type="text" id="ferieNote" placeholder="Es. Vacanze estive">
                     </div>
                 </div>
