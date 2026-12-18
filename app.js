@@ -1251,7 +1251,7 @@ function renderProfile() {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:.4rem"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
             Aggiorna App
         </button>
-        <p class="profile-stats-section-title">Backup &amp; Ripristino Dati</p>
+        <p class="profile-stats-section-title profile-stats-section-title-spaced">Backup &amp; Ripristino Dati</p>
         <div class="profile-info-card">
             <p class="backup-info-text">
                 Esporta un file con tutti i tuoi dati (ingressi, ferie, profilo) per trasferirli su un'altra installazione dell'app, oppure importa un backup esportato in precedenza. L'importazione non cancella mai i dati già presenti: aggiunge solo quelli mancanti.

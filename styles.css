@@ -145,16 +145,22 @@
     --cal-vacation-today-bg: #15513c;
     --cal-vacation-today-outline: #6ee7b7;
 
-    --cal-smart-bg: #2e2152;
-    --cal-smart-text: #c4b5fd;
-    --cal-smart-today-bg: #3a2a69;
-    --cal-smart-today-outline: #c4b5fd;
-    --cal-smart-today-text: #ddd6fe;
+    --cal-smart-bg: #28203f;
+    --cal-smart-text: #b9aee0;
+    --cal-smart-today-bg: #332852;
+    --cal-smart-today-outline: #b9aee0;
+    --cal-smart-today-text: #d8d0f0;
 
-    /* Gradiente "brand" più chiaro rispetto al tema scuro iniziale, ma comunque attenuato */
-    --brand-grad-1: #2f6098;
-    --brand-grad-2: #1c3f66;
-    --brand-grad-3: #112943;
+    /* Gradiente "brand": un po' più vivo del tema scuro iniziale, ma senza arrivare al blu acceso del tema chiaro */
+    --brand-grad-1: #3d7dc9;
+    --brand-grad-2: #275e9e;
+    --brand-grad-3: #163c6e;
+
+    /* Viola e verde dei FAB, attenuati per il tema scuro */
+    --fab-purple-1: #4c3a86;
+    --fab-purple-2: #392c68;
+    --fab-green-1:  #1f6e45;
+    --fab-green-2:  #175736;
 }
 
 html, body {
@@ -1137,6 +1143,9 @@ select:focus { border-color: var(--primary-color); }
     margin-bottom: .75rem;
     padding-left: .1rem;
 }
+.profile-stats-section-title-spaced {
+    margin-top: 2rem;
+}
 .backup-info-text {
     font-size: .78rem;
     color: var(--text-secondary);
@@ -1359,6 +1368,11 @@ select:focus { border-color: var(--primary-color); }
     box-shadow: 0 4px 20px rgba(22,163,74,.4), 0 8px 32px rgba(22,163,74,.15);
 }
 
+[data-theme="dark"] .fab-btn-green {
+    background: linear-gradient(135deg, var(--fab-green-1), var(--fab-green-2));
+    box-shadow: 0 4px 20px rgba(0,0,0,.5), 0 8px 32px rgba(0,0,0,.25);
+}
+
 /* ── VACATION BUDGET ── */
 .cal-budget-item {
     cursor: pointer;
@@ -1427,6 +1441,11 @@ select:focus { border-color: var(--primary-color); }
     box-shadow: 0 4px 20px rgba(109,40,217,.4), 0 8px 32px rgba(109,40,217,.15);
     left: 1.25rem;
     right: auto;
+}
+
+[data-theme="dark"] .fab-btn-purple {
+    background: linear-gradient(135deg, var(--fab-purple-1), var(--fab-purple-2));
+    box-shadow: 0 4px 20px rgba(0,0,0,.5), 0 8px 32px rgba(0,0,0,.25);
 }
 .cal-day-smart {
     background: var(--cal-smart-bg);
